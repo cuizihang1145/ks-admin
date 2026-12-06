@@ -11,3 +11,131 @@ body.dark .encrypt-toggle{color:#c8c6d8}
 /* 文章列表加密标识 */
 .item-title .item-lock{color:var(--accent,#6B5ACF);font-size:.8rem;margin-right:.3rem}
 body.dark .item-title .item-lock{color:#b9a6ff}
+
+/* ===== 通用按钮（相册页使用） ===== */
+.btn-primary{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem 1.1rem;border:none;border-radius:60px;background:linear-gradient(135deg,#6B5ACF,#8B6FE0);color:#fff;font-family:inherit;font-size:.8rem;font-weight:600;cursor:pointer;transition:transform .2s,box-shadow .2s,opacity .2s;box-shadow:0 4px 14px rgba(107,90,207,.28)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(107,90,207,.36)}
+.btn-primary:active{transform:translateY(0) scale(.98)}
+.btn-primary:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-primary.small{padding:.35rem .85rem;font-size:.75rem}
+.btn-ghost{display:inline-flex;align-items:center;gap:.35rem;padding:.45rem 1rem;border:1px solid rgba(0,0,0,.08);border-radius:60px;background:rgba(255,255,255,.4);color:#5d5d84;font-family:inherit;font-size:.78rem;font-weight:600;cursor:pointer;transition:.2s}
+.btn-ghost:hover{background:rgba(107,90,207,.1);color:#4b3f9e;border-color:rgba(107,90,207,.25)}
+.btn-ghost.small{padding:.32rem .8rem;font-size:.72rem}
+.btn-icon{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:none;border-radius:50%;background:rgba(255,255,255,.55);color:#6a6a92;cursor:pointer;font-size:.8rem;transition:.2s;flex-shrink:0}
+.btn-icon:hover{background:rgba(107,90,207,.14);color:#4b3f9e}
+.btn-icon.danger:hover{background:rgba(229,115,115,.16);color:#d05252}
+body.dark .btn-primary{background:linear-gradient(135deg,#5aa8e0,#88ccff);color:#14203a;box-shadow:0 4px 14px rgba(136,204,255,.25)}
+body.dark .btn-ghost{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#c8c6d8}
+body.dark .btn-ghost:hover{background:rgba(136,204,255,.14);color:#88ccff;border-color:rgba(136,204,255,.3)}
+body.dark .btn-icon{background:rgba(255,255,255,.07);color:#a8a4c8}
+body.dark .btn-icon:hover{background:rgba(136,204,255,.16);color:#88ccff}
+
+/* ===== 相册：布局 ===== */
+.albums-layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:1.2rem;align-items:start}
+.albums-side{background:rgba(255,255,255,.4);backdrop-filter:blur(8px);border-radius:1.3rem;border:1px solid rgba(255,255,255,.3);padding:1rem;display:flex;flex-direction:column;gap:.7rem;max-height:calc(100vh - 210px);position:sticky;top:1rem}
+body.dark .albums-side{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.08)}
+.albums-side-head{display:flex;align-items:center;gap:.4rem}
+.albums-side-head .btn-primary{flex:1;justify-content:center}
+.album-search{width:100%;flex:none}
+.album-filters{gap:.3rem;margin-bottom:0}
+.album-filters .filter-btn{padding:.25rem .75rem;font-size:.72rem}
+.album-admin-list{display:flex;flex-direction:column;gap:.5rem;overflow-y:auto;flex:1;padding-right:.15rem}
+.album-admin-item{display:flex;align-items:center;gap:.65rem;padding:.55rem .6rem;border-radius:.9rem;background:rgba(255,255,255,.55);border:1px solid transparent;cursor:pointer;transition:.18s}
+.album-admin-item:hover{background:rgba(107,90,207,.08);border-color:rgba(107,90,207,.15)}
+.album-admin-item.active{background:rgba(107,90,207,.12);border-color:rgba(107,90,207,.35)}
+.album-admin-item.deleted{opacity:.55}
+.album-admin-item.deleted .aai-title{text-decoration:line-through}
+body.dark .album-admin-item{background:rgba(255,255,255,.05)}
+body.dark .album-admin-item:hover{background:rgba(136,204,255,.1)}
+body.dark .album-admin-item.active{background:rgba(136,204,255,.14);border-color:rgba(136,204,255,.35)}
+.aai-thumb{width:46px;height:46px;border-radius:.6rem;background:rgba(107,90,207,.1);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;color:#8a8ab5;font-size:.85rem}
+.aai-thumb img{width:100%;height:100%;object-fit:cover}
+.aai-info{min-width:0;flex:1}
+.aai-title{font-size:.82rem;font-weight:600;color:#2d2d4a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.dark .aai-title{color:#d8d4ee}
+.aai-meta{font-size:.66rem;color:#8a8ab5;margin-top:.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aai-dirty{width:7px;height:7px;border-radius:50%;background:#e57373;flex-shrink:0}
+
+/* ===== 相册：编辑器 ===== */
+.albums-main{min-width:0}
+.album-editor-body{background:rgba(255,255,255,.4);backdrop-filter:blur(8px);border-radius:1.5rem;border:1px solid rgba(255,255,255,.3);padding:1.3rem 1.5rem 1.5rem}
+body.dark .album-editor-body{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.08)}
+.album-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;padding:4rem 1rem;color:#8a8ab5;background:rgba(255,255,255,.3);border-radius:1.5rem;border:1px dashed rgba(107,90,207,.25)}
+.album-empty i{font-size:2rem;color:rgba(107,90,207,.45)}
+.album-editor-head{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem}
+.album-head-title{display:flex;align-items:center;gap:.45rem;font-size:.9rem;font-weight:700;color:#2d2d4a}
+body.dark .album-head-title{color:#e0dcf4}
+.album-head-title i{color:#8b7ae0}
+.album-dirty-flag{display:inline-flex;align-items:center;gap:.25rem;font-size:.65rem;font-weight:600;color:#e08a5a}
+.album-dirty-flag i{font-size:.4rem}
+.album-head-actions{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}
+.album-form .editor-row input{min-width:0}
+.album-pwd-row{display:inline-flex;align-items:center;gap:.35rem;flex:1;min-width:220px}
+.album-pwd-row input{flex:1;margin-bottom:0}
+.album-desc-wrap{margin:.8rem 0 1rem}
+.album-desc-head{display:flex;justify-content:space-between;align-items:center;font-size:.75rem;color:#8a8ab5;margin-bottom:.35rem}
+#albumDesc{width:100%;padding:.7rem .9rem;border-radius:.9rem;border:1px solid rgba(0,0,0,.06);background:rgba(255,255,255,.45);font-family:inherit;font-size:.82rem;line-height:1.6;color:#1a1a2e;resize:vertical;min-height:88px;outline:none;transition:.2s}
+#albumDesc:focus{border-color:rgba(107,90,207,.45);box-shadow:0 0 0 3px rgba(107,90,207,.1)}
+body.dark #albumDesc{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#e8e6f0}
+.album-desc-preview{margin-top:.5rem;padding:.8rem 1rem;border-radius:.9rem;background:rgba(255,255,255,.55);font-size:.82rem;max-height:260px;overflow:auto}
+body.dark .album-desc-preview{background:rgba(255,255,255,.05)}
+
+/* ===== 相册：图片区 ===== */
+.album-images{border-top:1px dashed rgba(107,90,207,.18);padding-top:1rem}
+.album-images-head{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
+.album-images-title{font-size:.85rem;font-weight:700;color:#2d2d4a;display:flex;align-items:center;gap:.4rem}
+body.dark .album-images-title{color:#e0dcf4}
+.album-images-title i{color:#8b7ae0}
+.album-images-count{font-size:.7rem;font-weight:500;color:#8a8ab5}
+.album-images-actions{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.album-url-input{width:220px;padding:.35rem .8rem;border-radius:40px;border:1px solid rgba(0,0,0,.06);background:rgba(255,255,255,.45);font-size:.75rem;color:#1a1a2e;outline:none}
+body.dark .album-url-input{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#e8e6f0}
+.album-upload-status{font-size:.7rem;color:#6b5acf;font-weight:600}
+.album-images-tip{font-size:.68rem;color:#9a96b8;margin:.5rem 0}
+.album-cover-input{width:100%;padding:.4rem .9rem;border-radius:40px;border:1px solid rgba(0,0,0,.06);background:rgba(255,255,255,.3);font-size:.74rem;color:#1a1a2e;margin-bottom:.7rem;outline:none}
+body.dark .album-cover-input{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);color:#e8e6f0}
+.album-images-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.8rem;border-radius:1rem;padding:.2rem;transition:.2s}
+.album-images-grid.drag-file{outline:2px dashed rgba(107,90,207,.5);outline-offset:4px;background:rgba(107,90,207,.05)}
+.aimg-empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:2.4rem 1rem;color:#9a96b8;font-size:.78rem;border:1px dashed rgba(107,90,207,.22);border-radius:1rem}
+.aimg-empty i{font-size:1.6rem;color:rgba(107,90,207,.4)}
+.aimg-card{background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.5);border-radius:1rem;overflow:hidden;cursor:grab;transition:transform .15s,box-shadow .15s,border-color .15s}
+body.dark .aimg-card{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.08)}
+.aimg-card:hover{box-shadow:0 8px 22px rgba(80,60,160,.12)}
+.aimg-card.dragging{opacity:.45}
+.aimg-card.dragover{border-color:#6b5acf;box-shadow:0 0 0 2px rgba(107,90,207,.35)}
+.aimg-thumb{position:relative;aspect-ratio:4/3;background:rgba(107,90,207,.06);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.aimg-thumb img{width:100%;height:100%;object-fit:cover}
+.aimg-order{position:absolute;left:.4rem;top:.4rem;background:rgba(0,0,0,.55);color:#fff;font-size:.6rem;padding:.05rem .4rem;border-radius:40px}
+.aimg-cover-flag{position:absolute;right:.4rem;top:.4rem;background:rgba(107,90,207,.92);color:#fff;font-size:.6rem;padding:.05rem .45rem;border-radius:40px;display:inline-flex;align-items:center;gap:.2rem}
+.aimg-locked{display:flex;flex-direction:column;align-items:center;gap:.3rem;color:#8a8ab5;font-size:.66rem;cursor:pointer;text-align:center;padding:.5rem}
+.aimg-locked i{font-size:1.2rem;color:rgba(107,90,207,.55)}
+.aimg-loading{color:#8b7ae0;font-size:1.1rem}
+.aimg-fields{padding:.5rem .6rem .6rem}
+.aimg-alt{width:100%;padding:.28rem .6rem;border-radius:40px;border:1px solid rgba(0,0,0,.06);background:rgba(255,255,255,.7);font-size:.7rem;color:#1a1a2e;outline:none;margin-bottom:.3rem}
+body.dark .aimg-alt{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12);color:#e8e6f0}
+.aimg-src{font-size:.6rem;color:#9a96b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:.35rem}
+.aimg-actions{display:flex;gap:.2rem;flex-wrap:wrap}
+.aimg-actions button{width:26px;height:26px;border:none;border-radius:50%;background:rgba(107,90,207,.08);color:#6b5acf;font-size:.65rem;cursor:pointer;transition:.15s}
+.aimg-actions button:hover{background:rgba(107,90,207,.2)}
+.aimg-exif{margin-top:.4rem;display:grid;gap:.25rem}
+.aimg-exif-row{display:flex;align-items:center;gap:.4rem;font-size:.64rem;color:#8a8ab5}
+.aimg-exif-row span{width:52px;flex-shrink:0}
+.aimg-exif-row input{flex:1;padding:.2rem .5rem;border-radius:40px;border:1px solid rgba(0,0,0,.06);background:rgba(255,255,255,.7);font-size:.66rem;outline:none;color:#1a1a2e;min-width:0}
+body.dark .aimg-exif-row input{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12);color:#e8e6f0}
+
+@media (max-width: 920px){
+  .albums-layout{grid-template-columns:1fr}
+  .albums-side{position:static;max-height:none}
+  .album-admin-list{max-height:240px}
+  .album-url-input{width:100%}
+  .album-head-actions{width:100%;justify-content:flex-end}
+}
+
+/* 图片 EXIF 按钮：已填数量标记 */
+.aimg-actions .aimg-exif-btn{position:relative}
+.aimg-actions .aimg-exif-btn.filled{background:rgba(107,90,207,.16);color:#5b4bc4}
+.aimg-actions .aimg-exif-btn.active{background:rgba(107,90,207,.28);color:#4636a8}
+.aimg-exif-count{position:absolute;top:-3px;right:-3px;min-width:13px;height:13px;border-radius:50%;background:#6b5acf;color:#fff;font-size:.52rem;line-height:13px;text-align:center;padding:0 2px}
+body.dark .aimg-actions .aimg-exif-btn.filled{background:rgba(136,204,255,.18);color:#88ccff}
+body.dark .aimg-actions .aimg-exif-btn.active{background:rgba(136,204,255,.3);color:#bfe3ff}
+body.dark .aimg-exif-count{background:#88ccff;color:#14203a}

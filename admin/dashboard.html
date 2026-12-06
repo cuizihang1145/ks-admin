@@ -1,1 +1,102 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>管理后台 · ks</title><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"><link rel="stylesheet" href="/lib/markdown.css"><link rel="stylesheet" href="./admin.css"></head><body><div class="container"><div id="mainApp"><div class="admin-header"><div class="left-group"><div class="mode-switch-group" id="modeSwitchGroup"><button class="mode-switch-btn active" data-mode="article">文章</button><button class="mode-switch-btn" data-mode="shuoshuo">说说</button><button class="mode-switch-btn" data-mode="friend">友链</button></div></div><div class="right-group"><button class="theme-toggle" id="themeToggle"><i class="fas fa-moon" id="themeIcon"></i></button><button class="btn-logout" id="logoutBtn">退出</button></div></div><div class="tabs" id="tabs"><button class="tab active" data-tab="write">写内容</button><button class="tab" data-tab="list">内容列表 <span class="badge" id="listBadge">0</span></button><button class="tab" data-tab="drafts">草稿箱 <span class="badge" id="draftBadge">0</span></button></div><div class="tab-content active" id="tabWrite"><div class="editor-section"><div class="editor-panel"><div id="articleEditor"><input type="text" id="editTitle" placeholder="文章标题"><div class="editor-row"><div class="date-group"><input type="text" id="editDateText" placeholder="YYYY-MM-DD"><input type="date" id="editDatePicker"></div><input type="text" id="editTags" placeholder="标签，用逗号分隔" style="flex:2"></div><div class="editor-row"><input type="text" id="editAll" list="allSuggest" placeholder="all：0=进入 feed，1=不进入 feed，或自定义" style="flex:1"><datalist id="allSuggest"><option value="0">0 · 进入 feed</option><option value="1">1 · 不进入 feed</option></datalist></div><div class="editor-row encrypt-row"><label class="encrypt-toggle"><input type="checkbox" id="editEncrypted"><span><i class="fas fa-lock"></i> 加密文章</span></label><input type="password" id="editPassword" placeholder="加密密码（留空则沿用已记住的密码）" style="flex:1" autocomplete="off"><span class="encrypt-hint" id="encryptHint"></span></div></div><div id="shuoshuoEditor" style="display:none"><input type="text" id="editLocation" placeholder="地点（可选）"><div class="editor-row"><div class="date-group"><input type="text" id="editDateTextShuoshuo" placeholder="YYYY-MM-DD"><input type="date" id="editDatePickerShuoshuo"></div><input type="text" id="editTagsShuoshuo" placeholder="标签，用逗号分隔" style="flex:2"></div></div><div id="friendEditor" style="display:none"><div class="friend-editor-fields"><div><div class="field-label">名称 <span style="color:#e53935;">*</span></div><input type="text" id="friendName" placeholder="例如：示例博客"></div><div><div class="field-label">链接 <span style="color:#e53935;">*</span></div><input type="text" id="friendUrl" placeholder="https://example.com"></div><div><div class="field-label">简介 <span style="color:#e53935;">*</span></div><input type="text" id="friendDesc" placeholder="一句话介绍"></div><div><div class="field-label">Logo（可选）</div><input type="text" id="friendLogo"></div><div><div class="field-label">Feed（可选）</div><input type="text" id="friendFeed"></div><div id="pendingRefArea" style="display:none;" class="pending-ref"><div class="ref-label"><i class="fas fa-clipboard-list"></i> 审核参考</div><div class="ref-row"><span class="ref-key">申请理由</span><span id="pendingReason">-</span></div><div class="ref-row"><span class="ref-key">联系邮箱</span><span id="pendingEmail">-</span></div><div class="ref-row"><span class="ref-key">申请时间</span><span id="pendingTime">-</span></div></div></div></div><div id="markdownEditor"><div class="upkram-toolbar" id="upkramToolbar"><div class="tb-group dropdown-group"><button class="dropdown-trigger" data-dropdown="h" title="标题">H</button><button class="dropdown-trigger" data-dropdown="text" title="基础排版"><i class="fas fa-font"></i></button><button class="dropdown-trigger" data-dropdown="code" title="代码与公式"><i class="fas fa-code"></i></button><button class="dropdown-trigger" data-dropdown="inline" title="行内装饰"><i class="fas fa-wand-magic"></i></button><button class="dropdown-trigger" data-dropdown="block" title="区块与容器"><i class="fas fa-layer-group"></i></button><button class="dropdown-trigger" data-dropdown="forms" title="表单构建器"><i class="fas fa-list-check"></i></button><button class="dropdown-trigger" data-dropdown="callout" title="提示框"><i class="fas fa-circle-info"></i></button></div><span class="tb-spacer"></span><label class="live-preview-toggle" title="关闭后不再自动渲染，可减轻卡顿"><input type="checkbox" id="livePreviewChk" checked><span>实时预览</span></label></div><div class="editor-split" id="editorSplit"><textarea id="mdEditor" placeholder="用 Markdown 写内容..."></textarea><div class="preview markdown-body" id="previewArea"></div></div></div><div class="editor-footer"><span>字数：<span class="word-count" id="wordCount">0</span></span></div><div class="editor-actions" id="editorActions"></div></div></div></div><div class="tab-content" id="tabList"><div id="friendTabContainer" style="display:none;"><div class="friend-tabs" id="friendTabs"><button class="ftab active" data-ftab="existing">已有友链</button><button class="ftab" data-ftab="pending">待审核 <span class="badge" id="pendingBadge">0</span></button></div></div><div class="list-controls"><button class="filter-btn active" data-filter="all">全部</button><button class="filter-btn" data-filter="published">已发布</button><button class="filter-btn" data-filter="deleted">已删除</button><button class="sort-btn" id="sortBtn"><i class="fas fa-sort-amount-down"></i> 倒序</button><input class="search-input" id="listSearch" placeholder="搜索..."><span class="count-badge" id="listCount">0 项</span></div><div class="article-list" id="articleList"></div></div><div class="tab-content" id="tabDrafts"><div class="article-list" id="draftList"></div></div></div></div><div class="modal-overlay" id="modalOverlay"><div class="modal-box"><span class="modal-icon" id="modalIcon"><i class="fas fa-exclamation-triangle"></i></span><div class="modal-title" id="modalTitle">确认操作</div><div class="modal-desc" id="modalDesc">确定要执行此操作吗？</div><div class="modal-actions"><button class="btn-cancel" id="modalCancel">取消</button><button class="btn-confirm" id="modalConfirm">确认</button></div></div></div><div class="toast" id="toast"></div><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script><script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script><script>if(window.mermaid){try{mermaid.initialize({startOnLoad:false})}catch(e){}}</script><script src="/lib/markdown.js"></script><script src="./core.js"></script><script src="./crypto.js"></script><script src="./editor.js"></script><script src="./editor-forms.js"></script><script src="./content.js"></script><script src="./friends.js"></script><script src="./main.js"></script></body></html>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>管理后台 · ks</title><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"><link rel="stylesheet" href="/lib/markdown.css"><link rel="stylesheet" href="./admin.css"></head><body><div class="container"><div id="mainApp"><div class="admin-header"><div class="left-group"><div class="mode-switch-group" id="modeSwitchGroup"><button class="mode-switch-btn active" data-mode="article">文章</button><button class="mode-switch-btn" data-mode="shuoshuo">说说</button><button class="mode-switch-btn" data-mode="friend">友链</button></div></div><div class="right-group"><button class="theme-toggle" id="themeToggle"><i class="fas fa-moon" id="themeIcon"></i></button><button class="btn-logout" id="logoutBtn">退出</button></div></div><div class="tabs" id="tabs"><button class="tab active" data-tab="write">写内容</button><button class="tab" data-tab="list">内容列表 <span class="badge" id="listBadge">0</span></button><button class="tab" data-tab="drafts">草稿箱 <span class="badge" id="draftBadge">0</span></button><button class="tab" data-tab="albums"><i class="fas fa-images"></i> 相册 <span class="badge" id="albumBadge">0</span></button></div><div class="tab-content active" id="tabWrite"><div class="editor-section"><div class="editor-panel"><div id="articleEditor"><input type="text" id="editTitle" placeholder="文章标题"><div class="editor-row"><div class="date-group"><input type="text" id="editDateText" placeholder="YYYY-MM-DD"><input type="date" id="editDatePicker"></div><input type="text" id="editTags" placeholder="标签，用逗号分隔" style="flex:2"></div><div class="editor-row"><input type="text" id="editAll" list="allSuggest" placeholder="all：0=进入 feed，1=不进入 feed，或自定义" style="flex:1"><datalist id="allSuggest"><option value="0">0 · 进入 feed</option><option value="1">1 · 不进入 feed</option></datalist></div><div class="editor-row encrypt-row"><label class="encrypt-toggle"><input type="checkbox" id="editEncrypted"><span><i class="fas fa-lock"></i> 加密文章</span></label><input type="password" id="editPassword" placeholder="加密密码（留空则沿用已记住的密码）" style="flex:1" autocomplete="off"><span class="encrypt-hint" id="encryptHint"></span></div></div><div id="shuoshuoEditor" style="display:none"><input type="text" id="editLocation" placeholder="地点（可选）"><div class="editor-row"><div class="date-group"><input type="text" id="editDateTextShuoshuo" placeholder="YYYY-MM-DD"><input type="date" id="editDatePickerShuoshuo"></div><input type="text" id="editTagsShuoshuo" placeholder="标签，用逗号分隔" style="flex:2"></div></div><div id="friendEditor" style="display:none"><div class="friend-editor-fields"><div><div class="field-label">名称 <span style="color:#e53935;">*</span></div><input type="text" id="friendName" placeholder="例如：示例博客"></div><div><div class="field-label">链接 <span style="color:#e53935;">*</span></div><input type="text" id="friendUrl" placeholder="https://example.com"></div><div><div class="field-label">简介 <span style="color:#e53935;">*</span></div><input type="text" id="friendDesc" placeholder="一句话介绍"></div><div><div class="field-label">Logo（可选）</div><input type="text" id="friendLogo"></div><div><div class="field-label">Feed（可选）</div><input type="text" id="friendFeed"></div><div id="pendingRefArea" style="display:none;" class="pending-ref"><div class="ref-label"><i class="fas fa-clipboard-list"></i> 审核参考</div><div class="ref-row"><span class="ref-key">申请理由</span><span id="pendingReason">-</span></div><div class="ref-row"><span class="ref-key">联系邮箱</span><span id="pendingEmail">-</span></div><div class="ref-row"><span class="ref-key">申请时间</span><span id="pendingTime">-</span></div></div></div></div><div id="markdownEditor"><div class="upkram-toolbar" id="upkramToolbar"><div class="tb-group dropdown-group"><button class="dropdown-trigger" data-dropdown="h" title="标题">H</button><button class="dropdown-trigger" data-dropdown="text" title="基础排版"><i class="fas fa-font"></i></button><button class="dropdown-trigger" data-dropdown="code" title="代码与公式"><i class="fas fa-code"></i></button><button class="dropdown-trigger" data-dropdown="inline" title="行内装饰"><i class="fas fa-wand-magic"></i></button><button class="dropdown-trigger" data-dropdown="block" title="区块与容器"><i class="fas fa-layer-group"></i></button><button class="dropdown-trigger" data-dropdown="forms" title="表单构建器"><i class="fas fa-list-check"></i></button><button class="dropdown-trigger" data-dropdown="callout" title="提示框"><i class="fas fa-circle-info"></i></button></div><span class="tb-spacer"></span><label class="live-preview-toggle" title="关闭后不再自动渲染，可减轻卡顿"><input type="checkbox" id="livePreviewChk" checked><span>实时预览</span></label></div><div class="editor-split" id="editorSplit"><textarea id="mdEditor" placeholder="用 Markdown 写内容..."></textarea><div class="preview markdown-body" id="previewArea"></div></div></div><div class="editor-footer"><span>字数：<span class="word-count" id="wordCount">0</span></span></div><div class="editor-actions" id="editorActions"></div></div></div></div><div class="tab-content" id="tabList"><div id="friendTabContainer" style="display:none;"><div class="friend-tabs" id="friendTabs"><button class="ftab active" data-ftab="existing">已有友链</button><button class="ftab" data-ftab="pending">待审核 <span class="badge" id="pendingBadge">0</span></button></div></div><div class="list-controls"><button class="filter-btn active" data-filter="all">全部</button><button class="filter-btn" data-filter="published">已发布</button><button class="filter-btn" data-filter="deleted">已删除</button><button class="sort-btn" id="sortBtn"><i class="fas fa-sort-amount-down"></i> 倒序</button><input class="search-input" id="listSearch" placeholder="搜索..."><span class="count-badge" id="listCount">0 项</span></div><div class="article-list" id="articleList"></div></div><div class="tab-content" id="tabDrafts"><div class="article-list" id="draftList"></div></div><div class="tab-content" id="tabAlbums">
+<div class="albums-layout">
+  <aside class="albums-side">
+    <div class="albums-side-head">
+      <button class="btn-primary" id="albumNewBtn" type="button"><i class="fas fa-plus"></i> 新建相册</button>
+      <button class="btn-icon" id="albumRefreshBtn" type="button" title="刷新"><i class="fas fa-rotate"></i></button>
+      <button class="btn-icon" id="albumExportBtn" type="button" title="导出 JSON"><i class="fas fa-download"></i></button>
+      <label class="btn-icon" for="albumImportInput" title="导入 JSON"><i class="fas fa-upload"></i></label>
+      <input type="file" id="albumImportInput" accept="application/json,.json" hidden>
+    </div>
+    <input class="search-input album-search" id="albumSearch" placeholder="搜索标题 / id / 地点 / 标签">
+    <div class="list-controls album-filters" id="albumFilters">
+      <button class="filter-btn active" data-afilter="all">全部</button>
+      <button class="filter-btn" data-afilter="public">公开</button>
+      <button class="filter-btn" data-afilter="encrypted">加密</button>
+      <button class="filter-btn" data-afilter="deleted">已删除</button>
+    </div>
+    <div class="album-admin-list" id="albumAdminList"></div>
+  </aside>
+
+  <section class="albums-main">
+    <div class="album-empty" id="albumEmpty">
+      <i class="fas fa-images"></i>
+      <p>左侧选一个相册，或点「新建相册」</p>
+    </div>
+
+    <div class="album-editor-body" id="albumEditorBody" style="display:none">
+      <div class="album-editor-head">
+        <div class="album-head-title">
+          <i class="fas fa-images"></i>
+          <span>相册编辑</span>
+          <span class="album-dirty-flag" id="albumDirtyFlag" style="display:none"><i class="fas fa-circle"></i> 未保存</span>
+        </div>
+        <div class="album-head-actions">
+          <button class="btn-icon" id="albumPreviewBtn" type="button" title="在相册页预览"><i class="fas fa-arrow-up-right-from-square"></i></button>
+          <button class="btn-icon" id="albumDupBtn" type="button" title="复制相册"><i class="fas fa-copy"></i></button>
+          <button class="btn-icon danger" id="albumHardDeleteBtn" type="button" title="硬删除"><i class="fas fa-skull-crossbones"></i></button>
+          <button class="btn-ghost" id="albumDeleteBtn" type="button"><i class="fas fa-trash"></i> 删除</button>
+          <button class="btn-primary" id="albumSaveBtn" type="button"><i class="fas fa-floppy-disk"></i> 保存</button>
+        </div>
+      </div>
+
+      <div class="album-form">
+        <div class="editor-row">
+          <input type="text" id="albumTitle" placeholder="相册标题（必填）" style="flex:2">
+          <input type="text" id="albumId" placeholder="相册 id（字母/数字/下划线/短横线）" style="flex:1">
+        </div>
+        <div class="editor-row">
+          <input type="text" id="albumUser" placeholder="作者（默认 ks）" style="flex:1">
+          <div class="date-group">
+            <input type="text" id="albumDate" placeholder="YYYY-MM-DD">
+            <input type="date" id="albumDatePicker">
+          </div>
+          <input type="text" id="albumOrder" placeholder="排序值（越大越前）" style="flex:1">
+        </div>
+        <div class="editor-row">
+          <input type="text" id="albumLocation" placeholder="地点（可选）" style="flex:1">
+          <input type="text" id="albumTags" placeholder="标签，用逗号分隔" style="flex:2">
+        </div>
+        <div class="editor-row encrypt-row">
+          <label class="encrypt-toggle"><input type="checkbox" id="albumEncrypted"><span><i class="fas fa-lock"></i> 加密相册</span></label>
+          <span class="album-pwd-row" id="albumPwdRow" style="display:none">
+            <input type="password" id="albumPassword" placeholder="相册密码（本机会记住）" autocomplete="off">
+            <button class="btn-icon" id="albumPwdToggle" type="button" title="显示/隐藏"><i class="fas fa-eye"></i></button>
+            <button class="btn-ghost" id="albumUnlockBtn" type="button"><i class="fas fa-lock-open"></i> 解锁</button>
+          </span>
+          <span class="encrypt-hint" id="albumEncHint"></span>
+        </div>
+
+        <div class="album-desc-wrap">
+          <div class="album-desc-head">
+            <span>相册描述（支持 markdown）</span>
+            <button class="btn-ghost small" id="albumDescPreviewBtn" type="button"><i class="fas fa-eye"></i> 预览</button>
+          </div>
+          <textarea id="albumDesc" rows="4" placeholder="写点这个相册的介绍…"></textarea>
+          <div class="album-desc-preview markdown-body" id="albumDescPreview" style="display:none"></div>
+        </div>
+
+        <div class="album-images">
+          <div class="album-images-head">
+            <div class="album-images-title">
+              <i class="fas fa-camera"></i> 图片 <span class="album-images-count" id="albumImagesCount">0 张</span>
+            </div>
+            <div class="album-images-actions">
+              <span class="album-upload-status" id="albumUploadStatus"></span>
+              <button class="btn-primary small" id="albumUploadBtn" type="button"><i class="fas fa-cloud-arrow-up"></i> 上传图片</button>
+              <input type="file" id="albumUploadInput" accept="image/*" multiple hidden>
+              <input type="text" id="albumUrlInput" class="album-url-input" placeholder="粘贴图片 URL">
+              <button class="btn-ghost small" id="albumAddUrlBtn" type="button"><i class="fas fa-link"></i> 添加外链</button>
+            </div>
+          </div>
+          <div class="album-images-tip">
+            可拖拽排序；上传会压缩为 JPEG（最长边 2400px，单张上限 3MB）；加密相册的图片会在浏览器里加密后再传到 pan 仓库。
+          </div>
+          <input type="text" id="albumCover" placeholder="封面图 URL（留空则用第一张图）" class="album-cover-input">
+          <div class="album-images-grid" id="albumImagesGrid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</div></div></div><div class="modal-overlay" id="modalOverlay"><div class="modal-box"><span class="modal-icon" id="modalIcon"><i class="fas fa-exclamation-triangle"></i></span><div class="modal-title" id="modalTitle">确认操作</div><div class="modal-desc" id="modalDesc">确定要执行此操作吗？</div><div class="modal-actions"><button class="btn-cancel" id="modalCancel">取消</button><button class="btn-confirm" id="modalConfirm">确认</button></div></div></div><div class="toast" id="toast"></div><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script><script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script><script>if(window.mermaid){try{mermaid.initialize({startOnLoad:false})}catch(e){}}</script><script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script><script src="/lib/markdown.js"></script><script src="./core.js"></script><script src="./crypto.js"></script><script src="./editor.js"></script><script src="./editor-forms.js"></script><script src="./content.js"></script><script src="./albums.js"></script><script src="./friends.js"></script><script src="./main.js"></script></body></html>

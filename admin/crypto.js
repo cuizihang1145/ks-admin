@@ -65,6 +65,87 @@
     return await gunzipStr(pt);
   }
 
+  // ===== 相册加密：与 album.html 完全一致（PBKDF2 250000 → AES-GCM → gzip）=====
+  var ALBUM_PWD_KEY = 'ks_album_passwords';
+
+  async function gzipJson(obj) {
+    var ds = new CompressionStream('gzip'), w = ds.writable.getWriter();
+    w.write(new TextEncoder().encode(JSON.stringify(obj))); w.close();
+    return await new Response(ds.readable).arrayBuffer();
+  }
+  async function gunzipJson(buf) {
+    var ds = new DecompressionStream('gzip'), w = ds.writable.getWriter();
+    w.write(new Uint8Array(buf)); w.close();
+    return JSON.parse(await new Response(ds.readable).text());
+  }
+
+  // 相册元数据加密：输出 {salt, iv, payload}，直接写进 albums.json 顶层
+  async function encryptAlbumPayload(data, password) {
+    if (!password) throw new Error('密码不能为空');
+    var salt = crypto.getRandomValues(new Uint8Array(16));
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var key = await deriveKey(password, salt, ['encrypt']);
+    var gz = await gzipJson(data);
+    var ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, gz);
+    return { salt: bufToBase64(salt), iv: bufToBase64(iv), payload: bufToBase64(ct) };
+  }
+
+  // 复用指定 salt 加密（编辑已有加密相册时必须用原 salt，否则图片密钥失效）
+  async function encryptAlbumPayloadWithSalt(data, password, saltB64) {
+    if (!password) throw new Error('密码不能为空');
+    if (!saltB64) throw new Error('缺少 salt');
+    var salt = base64ToBuf(saltB64);
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var key = await deriveKey(password, salt, ['encrypt']);
+    var gz = await gzipJson(data);
+    var ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, gz);
+    return { salt: saltB64, iv: bufToBase64(iv), payload: bufToBase64(ct) };
+  }
+
+  async function decryptAlbumPayload(entry, password) {
+    if (!entry || !entry.payload) throw new Error('无加密数据');
+    if (!password) throw new Error('请输入密码');
+    var salt = base64ToBuf(entry.salt);
+    var iv = base64ToBuf(entry.iv);
+    var ct = base64ToBuf(entry.payload);
+    var key = await deriveKey(password, salt, ['decrypt']);
+    var pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, ct);
+    return await gunzipJson(pt);
+  }
+
+  // 用相册 salt 推导长期密钥，供图片加解密复用
+  async function importAlbumKey(password, saltB64) {
+    if (!password) throw new Error('密码不能为空');
+    var salt = base64ToBuf(saltB64);
+    var km = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: salt, iterations: ITERATIONS, hash: 'SHA-256' },
+      km, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
+    );
+  }
+
+  // 图片加密：不 gzip，直接加密原始字节（album.html 的 decryptImageBlob 就是直接解密）
+  async function encryptImageBytes(arrayBuffer, key) {
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, arrayBuffer);
+    return { iv: bufToBase64(iv), bytes: new Uint8Array(ct) };
+  }
+
+  async function decryptImageBytes(arrayBuffer, ivB64, key) {
+    return await crypto.subtle.decrypt({ name: 'AES-GCM', iv: base64ToBuf(ivB64) }, key, arrayBuffer);
+  }
+
+  function loadAlbumPasswords() {
+    try { return JSON.parse(localStorage.getItem(ALBUM_PWD_KEY) || '{}') || {}; }
+    catch (e) { return {}; }
+  }
+  function saveAlbumPassword(id, password) {
+    var all = loadAlbumPasswords();
+    if (password) all[String(id)] = password; else delete all[String(id)];
+    localStorage.setItem(ALBUM_PWD_KEY, JSON.stringify(all));
+  }
+  function getAlbumPassword(id) { return loadAlbumPasswords()[String(id)] || ''; }
+
   // 后台本地记住密码（按文章 id 存），仅存浏览器 localStorage，不上传
   function loadPasswords() {
     try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; }
@@ -83,6 +164,14 @@
     savePassword: savePassword,
     getPassword: getPassword,
     bufToBase64: bufToBase64,
-    base64ToBuf: base64ToBuf
+    base64ToBuf: base64ToBuf,
+    encryptAlbumPayload: encryptAlbumPayload,
+    encryptAlbumPayloadWithSalt: encryptAlbumPayloadWithSalt,
+    decryptAlbumPayload: decryptAlbumPayload,
+    importAlbumKey: importAlbumKey,
+    encryptImageBytes: encryptImageBytes,
+    decryptImageBytes: decryptImageBytes,
+    saveAlbumPassword: saveAlbumPassword,
+    getAlbumPassword: getAlbumPassword
   };
 })();
