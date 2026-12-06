@@ -33,7 +33,7 @@ export default async function handler(req, res) {
 
     // ===== POST（新建） =====
     if (req.method === 'POST') {
-      const { title, content, tags, date, all, encrypted, enc, cover, emoji } = req.body;
+      const { title, content, tags, date, all, encrypted, enc, cover, emoji, summary } = req.body;
       // 加密文章的正文在 enc 里，content 可以为空
       if (!title || (!content && !(encrypted === true && enc && enc.payload))) {
         return res.status(400).json({ error: '标题和内容不能为空' });
@@ -51,6 +51,7 @@ export default async function handler(req, res) {
       }
       if (typeof cover === 'string' && cover.trim()) newArticle.cover = cover.trim().slice(0, 1000);
       if (typeof emoji === 'string' && emoji.trim()) newArticle.emoji = emoji.trim().slice(0, 16);
+      if (typeof summary === 'string' && summary.trim()) newArticle.summary = summary.trim().slice(0, 500);
       if (encrypted === true && enc && enc.payload) {
         newArticle.encrypted = true;
         newArticle.enc = enc;
@@ -62,7 +63,7 @@ export default async function handler(req, res) {
 
     // ===== PUT（编辑 / 硬删除） =====
     if (req.method === 'PUT') {
-      const { id, title, content, tags, date, all, encrypted, enc, hardDelete, articles, items, cover, emoji } = req.body;
+      const { id, title, content, tags, date, all, encrypted, enc, hardDelete, articles, items, cover, emoji, summary } = req.body;
 
       const targetItems = articles || items;
 
@@ -91,6 +92,10 @@ export default async function handler(req, res) {
       if (emoji !== undefined) {
         const em = typeof emoji === 'string' ? emoji.trim().slice(0, 16) : '';
         if (em) article.emoji = em; else delete article.emoji;
+      }
+      if (summary !== undefined) {
+        const sm = typeof summary === 'string' ? summary.trim().slice(0, 500) : '';
+        if (sm) article.summary = sm; else delete article.summary;
       }
       if (encrypted === true && enc && enc.payload) {
         article.encrypted = true;
