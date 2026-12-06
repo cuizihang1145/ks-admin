@@ -139,3 +139,56 @@ body.dark .aimg-exif-row input{background:rgba(255,255,255,.07);border-color:rgb
 body.dark .aimg-actions .aimg-exif-btn.filled{background:rgba(136,204,255,.18);color:#88ccff}
 body.dark .aimg-actions .aimg-exif-btn.active{background:rgba(136,204,255,.3);color:#bfe3ff}
 body.dark .aimg-exif-count{background:#88ccff;color:#14203a}
+
+
+/* ===== 相册表单输入框（对齐文章编辑器风格） ===== */
+.album-input{width:100%;padding:.6rem 1rem;border-radius:12px;border:1px solid rgba(0,0,0,.06);background:rgba(255,255,255,.5);font-size:.88rem;color:#1a1a2e;font-family:inherit;line-height:1.4;transition:background .3s,border-color .3s,box-shadow .2s;outline:none}
+.album-input::placeholder{color:#9a96b8}
+.album-input:focus{border-color:#6b5acf;box-shadow:0 0 0 4px rgba(107,90,207,.12);background:rgba(255,255,255,.8)}
+body.dark .album-input{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1);color:#e8e6f0}
+body.dark .album-input::placeholder{color:#7a7aa0}
+body.dark .album-input:focus{border-color:#88ccff;box-shadow:0 0 0 4px rgba(136,204,255,.14);background:rgba(255,255,255,.1)}
+.album-form .editor-row{margin-bottom:.55rem;align-items:center}
+.album-form .date-group .album-input{margin-bottom:0}
+.album-pwd-row .album-input{flex:1;min-width:0}
+.album-form .editor-row > .album-input,.album-form .editor-row > .date-group{min-width:0}
+
+/* 模式栏里的相册角标 */
+.mode-switch-btn .badge{display:inline-block;background:rgba(107,90,207,.14);color:#6b5acf;font-size:.58rem;font-weight:600;padding:.02rem .42rem;border-radius:40px;margin-left:.15rem;vertical-align:1px}
+.mode-switch-btn.active .badge{background:rgba(107,90,207,.22)}
+body.dark .mode-switch-btn .badge{background:rgba(136,204,255,.16);color:#88ccff}
+
+/* ===== 移动端适配 ===== */
+@media (max-width: 820px){
+  .admin-header{flex-wrap:wrap;gap:.5rem;row-gap:.5rem}
+  .left-group{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .mode-switch-group{flex-wrap:nowrap;white-space:nowrap}
+  .mode-switch-btn{padding:.3rem .7rem;font-size:.76rem}
+  .albums-layout{grid-template-columns:1fr;gap:.8rem}
+  .albums-side{position:static;max-height:none;padding:.8rem}
+  .album-admin-list{max-height:260px}
+  .album-editor-body{padding:1rem}
+  .album-editor-head{gap:.5rem}
+  .album-head-actions{width:100%;justify-content:flex-start;flex-wrap:wrap}
+  .album-head-actions .btn-primary{flex:1;justify-content:center}
+  .album-form .editor-row{flex-direction:column;align-items:stretch;gap:.45rem}
+  .album-form .date-group{width:100%}
+  .album-pwd-row{flex-wrap:wrap}
+  .album-pwd-row .album-input{flex:1 1 100%}
+  .album-images-head{gap:.5rem}
+  .album-images-actions{width:100%}
+  .album-url-input{width:100%;order:3}
+  .album-images-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem}
+  .aimg-exif-row span{width:44px}
+  .album-desc-preview{max-height:200px}
+}
+@media (max-width: 480px){
+  .albums-side-head{flex-wrap:wrap}
+  .albums-side-head .btn-primary{flex:1 1 100%}
+  .album-images-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .aimg-actions button{width:24px;height:24px;font-size:.6rem}
+}
+
+/* 图片 LIVE 角标 */
+.aimg-live-flag{position:absolute;left:.4rem;bottom:.4rem;background:rgba(0,0,0,.62);color:#fff;font-size:.55rem;font-weight:600;letter-spacing:.02em;padding:.06rem .38rem;border-radius:40px;display:inline-flex;align-items:center;gap:.18rem;backdrop-filter:blur(4px)}
+.aimg-live-flag i{font-size:.5rem;color:#ff7ba8}

@@ -17,6 +17,8 @@ function cleanImage(img, isEnc) {
   const out = { src };
   if (typeof img.alt === 'string' && img.alt) out.alt = str(img.alt, 300);
   if (typeof img.thumb === 'string' && img.thumb) out.thumb = str(img.thumb, 1200);
+  // Live 图：封面是静态图，live 是视频地址（album.html 只对公开相册启用）
+  if (!isEnc && typeof img.live === 'string' && img.live.trim()) out.live = str(img.live, 1200).trim();
   if (isEnc) {
     const iv = str(img.iv, 120).trim();
     if (!iv) return null;

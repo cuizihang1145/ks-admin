@@ -62,10 +62,27 @@
     var f = q('albumDirtyFlag');
     if (f) f.style.display = 'none';
   }
+  // 老数据里的图片是相对路径（相对博客站的 albums/），后台域下必须补全
+  function resolveAssetUrl(src) {
+    if (!src) return '';
+    if (/^(https?:)?\/\//i.test(src) || /^data:/i.test(src) || /^blob:/i.test(src)) return src;
+    return SITE + '/albums/' + String(src).replace(/^\/+/, '');
+  }
+
+  // 通过服务端代理读取字节：跨域 fetch 会被 CORS 拦截且错误为空，走代理最稳
   async function fetchBytes(url) {
-    var res = await fetch(url, { cache: 'force-cache' });
-    if (!res.ok) throw new Error('读取图片失败 HTTP ' + res.status);
-    return new Uint8Array(await res.arrayBuffer());
+    var full = resolveAssetUrl(url);
+    if (!full) throw new Error('图片地址为空');
+    var res = await K.api.call('album-asset', {
+      method: 'POST',
+      body: JSON.stringify({ url: full })
+    });
+    var data = await res.json().catch(function () { return {}; });
+    if (!res.ok) throw new Error(data.error || ('读取图片失败 HTTP ' + res.status));
+    var bin = atob(data.base64 || '');
+    var u8 = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return u8;
   }
 
   // ===== 列表 =====
@@ -120,7 +137,7 @@
       if (enc) {
         thumb = '<i class="fas fa-lock"></i>';
       } else if (a.cover || (a.images && a.images[0])) {
-        var src = a.cover || (a.images[0].thumb || a.images[0].src);
+        var src = resolveAssetUrl(a.cover || (a.images[0].thumb || a.images[0].src));
         thumb = '<img src="' + esc(src) + '" alt="" loading="lazy">';
       } else {
         thumb = '<i class="fas fa-image"></i>';
@@ -348,7 +365,7 @@
     var html = '';
     st.images.forEach(function (img, idx) {
       var enc = !!img.iv;
-      var thumbUrl = enc ? '' : (img.thumb || img.src);
+      var thumbUrl = enc ? '' : resolveAssetUrl(img.thumb || img.src);
       var isCover = q('albumCover').value && q('albumCover').value === img.src;
       var exifCount = img.exif ? Object.keys(img.exif).length : 0;
       html += '<div class="aimg-card' + (enc ? ' enc' : '') + '" data-idx="' + idx + '" draggable="true">' +
@@ -357,10 +374,12 @@
           ? '<div class="aimg-locked" data-act="preview-enc"><i class="fas fa-lock"></i><span>点击解密预览</span></div>'
           : '<img src="' + esc(thumbUrl) + '" alt="" loading="lazy">') +
         '<span class="aimg-order">' + (idx + 1) + '</span>' +
+        (img.live ? '<span class="aimg-live-flag"><i class="fas fa-circle-play"></i> LIVE</span>' : '') +
         (isCover ? '<span class="aimg-cover-flag"><i class="fas fa-star"></i> 封面</span>' : '') +
         '</div>' +
         '<div class="aimg-fields">' +
         '<input class="aimg-alt" data-field="alt" placeholder="图片说明 alt" value="' + esc(img.alt || '') + '">' +
+        (enc ? '' : '<input class="aimg-alt aimg-live" data-field="live" placeholder="Live 视频地址（可选）" value="' + esc(img.live || '') + '">') +
         '<div class="aimg-src" title="' + esc(img.src) + '">' + esc(img.src.replace(/^https?:\/\/[^/]+/, '')) + '</div>' +
         '<div class="aimg-actions">' +
         '<button data-act="up" title="上移"><i class="fas fa-arrow-up"></i></button>' +
@@ -399,9 +418,15 @@
           }
         });
       });
-      var alt = card.querySelector('.aimg-alt');
+      var alt = card.querySelector('.aimg-alt:not(.aimg-live)');
       if (alt) alt.addEventListener('input', function () {
         st.images[idx].alt = alt.value;
+        markDirty();
+      });
+      var liveInput = card.querySelector('.aimg-live');
+      if (liveInput) liveInput.addEventListener('input', function () {
+        var v = liveInput.value.trim();
+        if (v) st.images[idx].live = v; else delete st.images[idx].live;
         markDirty();
       });
       var exifBox = card.querySelector('.aimg-exif');
@@ -735,6 +760,7 @@
             await reencryptImagesTo(newKey, oldKey || newKey);
           }
           st.key = newKey;
+          st.images.forEach(function (it) { delete it.live; });
           var payloadData = {
             desc: f.desc, tags: f.tags, date: f.date, location: f.location, images: st.images
           };
