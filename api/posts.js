@@ -33,8 +33,9 @@ export default async function handler(req, res) {
 
     // ===== POST（新建） =====
     if (req.method === 'POST') {
-      const { title, content, tags, date, all } = req.body;
-      if (!title || !content) {
+      const { title, content, tags, date, all, encrypted, enc } = req.body;
+      // 加密文章的正文在 enc 里，content 可以为空
+      if (!title || (!content && !(encrypted === true && enc && enc.payload))) {
         return res.status(400).json({ error: '标题和内容不能为空' });
       }
       const now = date || new Date().toISOString().slice(0, 10);
@@ -43,10 +44,14 @@ export default async function handler(req, res) {
         date: now,
         tags: tags || [],
         delete: false,
-        content: content
+        content: content || ''
       };
       if (all !== undefined && all !== null) {
         newArticle.all = String(all);
+      }
+      if (encrypted === true && enc && enc.payload) {
+        newArticle.encrypted = true;
+        newArticle.enc = enc;
       }
       posts.announcements.push(newArticle);
       await writeFile(MAIN_REPO, 'wenzhang.json', posts, sha, `发布文章：${title.trim()}`);
@@ -55,7 +60,7 @@ export default async function handler(req, res) {
 
     // ===== PUT（编辑 / 硬删除） =====
     if (req.method === 'PUT') {
-      const { id, title, content, tags, date, all, hardDelete, articles, items } = req.body;
+      const { id, title, content, tags, date, all, encrypted, enc, hardDelete, articles, items } = req.body;
 
       const targetItems = articles || items;
 
@@ -77,6 +82,13 @@ export default async function handler(req, res) {
       if (tags !== undefined) article.tags = tags;
       if (date !== undefined && date) article.date = date;
       if (all !== undefined && all !== null) article.all = String(all);
+      if (encrypted === true && enc && enc.payload) {
+        article.encrypted = true;
+        article.enc = enc;
+      } else if (encrypted === false) {
+        delete article.encrypted;
+        delete article.enc;
+      }
       await writeFile(MAIN_REPO, 'wenzhang.json', posts, sha, `编辑文章：${article.title}`);
       return res.status(200).json({ success: true, message: '保存成功' });
     }
