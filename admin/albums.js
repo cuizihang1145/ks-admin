@@ -201,13 +201,10 @@
     q('albumEncrypted').checked = album.encrypted === true;
     q('albumPassword').value = '';
     st.parts = album.encParts && Object.keys(album.encParts).length ? album.encParts : null;
-    var modeEl0 = q('albumEncMode');
-    if (modeEl0) modeEl0.value = album.encMode || 'same';
     document.querySelectorAll('.album-enc-part').forEach(function (cb) {
       cb.checked = st.parts ? !!st.parts[cb.dataset.part] : cb.dataset.part === 'images';
     });
     if (st.parts && st.parts.images && st.parts.images.salt) st.salt = st.parts.images.salt;
-    document.querySelectorAll('[data-album-part-pwd]').forEach(function (inp) { inp.value = ''; });
     if (typeof A.syncEncUI === 'function') A.syncEncUI();
     var pwdRow = q('albumPwdRow');
     if (pwdRow) pwdRow.style.display = album.encrypted === true ? '' : 'none';
@@ -257,9 +254,7 @@
     q('albumEncrypted').checked = false;
     q('albumPassword').value = '';
     st.parts = null;
-    var modeEl1 = q('albumEncMode'); if (modeEl1) modeEl1.value = 'same';
     document.querySelectorAll('.album-enc-part').forEach(function (cb) { cb.checked = cb.dataset.part === 'images'; });
-    document.querySelectorAll('[data-album-part-pwd]').forEach(function (inp) { inp.value = ''; });
     if (typeof A.syncEncUI === 'function') A.syncEncUI();
     var pwdRowNew = q('albumPwdRow');
     if (pwdRowNew) pwdRowNew.style.display = 'none';
@@ -319,7 +314,7 @@
         if (part === 'cover' && !(q('albumCover') && q('albumCover').value.trim())) return false;
         return true;
       }),
-      encMode: (q('albumEncMode') && q('albumEncMode').value) || 'same'
+      encMode: 'same'
     };
   }
 
@@ -844,26 +839,17 @@ function renderImages() {
         }
         if (st.locked && !unified) {
           body.salt = st.salt; body.iv = st.iv; body.payload = st.payload;
-          body.encParts = st.parts; body.encMode = (q('albumEncMode') && q('albumEncMode').value) || 'same';
+          body.encParts = st.parts; body.encMode = 'same';
           toast('仅保存了未加密部分（加密部分未解锁）');
         } else {
           if (!unified) throw new Error('加密相册必须设置密码');
-          var passwords = null;
-          if (f.encMode === 'independent') {
-            passwords = {};
-            selected.forEach(function (part) {
-              var inp = document.querySelector('[data-album-part-pwd="' + part + '"]');
-              passwords[part] = (inp && inp.value.trim()) ? inp.value.trim() : unified;
-            });
-          }
           var imagesSelected = selected.indexOf('images') >= 0;
           var wasImagesEncrypted = !!(st.parts && st.parts.images) || (!!st.salt && !!(st.original && st.original.payload));
           if (imagesSelected) {
             if (st.parts && st.parts.images && st.parts.images.salt) st.salt = st.parts.images.salt;
             if (!st.salt) st.salt = C.bufToBase64(crypto.getRandomValues(new Uint8Array(16)));
-            var imgPwd = passwords ? passwords.images : unified;
-            var newKey = await C.importAlbumKey(imgPwd, st.salt);
-            if (!wasImagesEncrypted || imgPwd !== st.password || !st.key) {
+            var newKey = await C.importAlbumKey(unified, st.salt);
+            if (!wasImagesEncrypted || unified !== st.password || !st.key) {
               setProgress('准备加密图片…');
               await reencryptImagesTo(newKey, st.key || newKey);
             }
@@ -881,7 +867,7 @@ function renderImages() {
           }
           if (selected.indexOf('cover') >= 0 && f.cover) values.cover = f.cover;
           if (selected.indexOf('title') >= 0) values.title = f.title;
-          var res = await C.encryptParts(values, f.encMode === 'independent' ? passwords : unified);
+          var res = await C.encryptParts(values, unified);
           body.encrypted = true;
           body.encParts = res.parts;
           body.encMode = res.independent ? 'independent' : 'same';
@@ -895,11 +881,7 @@ function renderImages() {
           }
           if (!res.parts.cover && f.cover) body.cover = f.cover;
           if (res.parts.title) body.title = '标题已加密';
-          if (f.encMode === 'independent') {
-            selected.forEach(function (part) { C.savePartPassword('album', f.id, part, passwords[part]); });
-          } else {
-            C.saveAlbumPassword(f.id, unified);
-          }
+          C.saveAlbumPassword(f.id, unified);
           st.password = unified;
           st.parts = res.parts;
         }
@@ -1185,27 +1167,15 @@ function renderImages() {
 
 A.syncEncUI = function () {
   var encEl = q('albumEncrypted');
-  var modeEl = q('albumEncMode');
   var on = !!(encEl && encEl.checked);
   var partsRow = q('albumEncPartsRow');
   var pwdRow = q('albumPwdRow');
-  var indepRow = q('albumEncIndependentRow');
   if (partsRow) partsRow.style.display = on ? '' : 'none';
   if (pwdRow) pwdRow.style.display = on ? '' : 'none';
-  if (indepRow) indepRow.style.display = (on && modeEl && modeEl.value === 'independent') ? '' : 'none';
-  var showIndep = !!(on && modeEl && modeEl.value === 'independent');
-  document.querySelectorAll('[data-album-part-pwd]').forEach(function (inp) {
-    var part = inp.getAttribute('data-album-part-pwd');
-    var cb = document.querySelector('.album-enc-part[data-part="' + part + '"]');
-    var label = inp.parentNode;
-    if (label) label.style.display = (showIndep && cb && cb.checked) ? '' : 'none';
-  });
 };
 (function () {
   var a = q('albumEncrypted');
-  var b = q('albumEncMode');
   if (a) a.addEventListener('change', function () { A.syncEncUI(); });
-  if (b) b.addEventListener('change', function () { A.syncEncUI(); });
   document.querySelectorAll('.album-enc-part').forEach(function (cb) {
     cb.addEventListener('change', function () { A.syncEncUI(); });
   });
