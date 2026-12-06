@@ -1,1 +1,4 @@
 Vercel你倒是自动部署啊
+
+ks-admin 博客后台（前端 admin/ + API api/）。
+文章编辑器字段：标题、封面图、Emoji、简介、日期、标签、all、加密。
