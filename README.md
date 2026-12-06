@@ -8,3 +8,5 @@ ks-admin 博客后台（前端 admin/ + API api/）。
 <!-- deploy trigger: 2026-12-06 独立密码框只显示已勾选部分 -->
 
 <!-- deploy trigger: 2026-12-06 空封面不加密 -->
+
+<!-- deploy trigger: 2026-12-06 标题标签拆分加密 + 去 emoji -->

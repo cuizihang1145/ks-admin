@@ -894,7 +894,7 @@ function renderImages() {
             body.desc = f.desc; body.date = f.date; body.location = f.location; body.tags = f.tags;
           }
           if (!res.parts.cover && f.cover) body.cover = f.cover;
-          if (res.parts.title) body.title = '🔒 已加密';
+          if (res.parts.title) body.title = '标题已加密';
           if (f.encMode === 'independent') {
             selected.forEach(function (part) { C.savePartPassword('album', f.id, part, passwords[part]); });
           } else {
