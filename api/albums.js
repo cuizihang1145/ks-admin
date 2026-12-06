@@ -34,6 +34,23 @@ function cleanImage(img, isEnc) {
   return out;
 }
 
+
+function cleanEncParts(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  const out = {};
+  const allowed = ['images', 'meta', 'cover', 'title'];
+  for (const k of allowed) {
+    const e = v[k];
+    if (!e || typeof e !== 'object') continue;
+    const salt = str(e.salt, 400).trim();
+    const iv = str(e.iv, 400).trim();
+    const payload = str(e.payload, 8000000).trim();
+    if (!salt || !iv || !payload) continue;
+    out[k] = { v: e.v, alg: e.alg, iter: e.iter, salt, iv, payload };
+  }
+  return Object.keys(out).length ? out : null;
+}
+
 function cleanAlbum(input) {
   if (!input || typeof input !== 'object') throw new Error('数据格式错误');
   const id = str(input.id, 64).trim();
@@ -46,15 +63,40 @@ function cleanAlbum(input) {
   album.order = Number.isFinite(Number(input.order)) ? Number(input.order) : 0;
 
   if (input.encrypted === true) {
-    const salt = str(input.salt, 400).trim();
-    const iv = str(input.iv, 400).trim();
-    const payload = str(input.payload, 8000000).trim();
-    if (!salt || !iv || !payload) throw new Error('加密相册缺少 salt / iv / payload');
-    album.encrypted = true;
-    album.salt = salt;
-    album.iv = iv;
-    album.payload = payload;
-    // 加密相册一律不允许携带明文内容字段，防止误传泄露
+    const parts = cleanEncParts(input.encParts);
+    if (parts) {
+      album.encrypted = true;
+      album.encParts = parts;
+      album.encMode = input.encMode === 'independent' ? 'independent' : 'same';
+      // 未加密的部分保持在顶层明文；已加密的部分不写明文
+      if (!parts.meta) {
+        album.desc = str(input.desc, 40000);
+        const date = str(input.date, 32).trim();
+        if (date) album.date = date;
+        const location = str(input.location, 120).trim();
+        if (location) album.location = location;
+        if (Array.isArray(input.tags)) {
+          album.tags = input.tags.map(t => str(t, 40).trim()).filter(Boolean).slice(0, 30);
+        }
+      }
+      if (!parts.cover && typeof input.cover === 'string' && input.cover.trim()) {
+        album.cover = str(input.cover, 1200).trim();
+      }
+      if (!parts.images) {
+        album.images = Array.isArray(input.images)
+          ? input.images.map(i => cleanImage(i, false)).filter(Boolean).slice(0, 600)
+          : [];
+      }
+    } else {
+      const salt = str(input.salt, 400).trim();
+      const iv = str(input.iv, 400).trim();
+      const payload = str(input.payload, 8000000).trim();
+      if (!salt || !iv || !payload) throw new Error('加密相册缺少 salt / iv / payload');
+      album.encrypted = true;
+      album.salt = salt;
+      album.iv = iv;
+      album.payload = payload;
+    }
   } else {
     album.encrypted = false;
     album.desc = str(input.desc, 40000);

@@ -158,6 +158,51 @@
   }
   function getPassword(id) { return loadPasswords()[String(id)] || ''; }
 
+
+  // ===== 细粒度加密：每个部分独立 salt/iv，支持统一密码或独立密码 =====
+  async function encryptPart(value, password) {
+    var raw = typeof value === 'string' ? value : JSON.stringify(value == null ? '' : value);
+    var enc = await encryptContent(raw, password);
+    return { v: enc.v, alg: enc.alg, iter: enc.iter, salt: enc.salt, iv: enc.iv, payload: enc.payload };
+  }
+
+  async function decryptPart(part, password) {
+    return await decryptContent(part, password);
+  }
+
+  // values: {partName: plainValue}；passwords 为字符串（统一密码）或 {partName: password}
+  // 返回 { parts: {partName: encPart}, independent: Boolean }
+  async function encryptParts(values, passwords) {
+    var names = Object.keys(values || {});
+    var independent = !!passwords && typeof passwords === 'object';
+    var parts = {};
+    for (var i = 0; i < names.length; i++) {
+      var name = names[i];
+      var pwd = independent ? passwords[name] : passwords;
+      if (!pwd) throw new Error('缺少「' + name + '」的密码');
+      parts[name] = await encryptPart(values[name], pwd);
+    }
+    return { parts: parts, independent: independent };
+  }
+
+  function partKey(ns, id, part) {
+    return String(id) + ':' + part;
+  }
+  function loadPartPasswords(ns) {
+    var key = ns === 'article' ? STORE_KEY : ALBUM_PWD_KEY;
+    try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; }
+    catch (e) { return {}; }
+  }
+  function savePartPassword(ns, id, part, password) {
+    var key = ns === 'article' ? STORE_KEY : ALBUM_PWD_KEY;
+    var all = loadPartPasswords(ns);
+    if (password) all[partKey(ns, id, part)] = password; else delete all[partKey(ns, id, part)];
+    localStorage.setItem(key, JSON.stringify(all));
+  }
+  function getPartPassword(ns, id, part) {
+    return loadPartPasswords(ns)[partKey(ns, id, part)] || '';
+  }
+
   K.crypto = {
     encryptContent: encryptContent,
     decryptContent: decryptContent,
@@ -172,6 +217,11 @@
     encryptImageBytes: encryptImageBytes,
     decryptImageBytes: decryptImageBytes,
     saveAlbumPassword: saveAlbumPassword,
-    getAlbumPassword: getAlbumPassword
+    getAlbumPassword: getAlbumPassword,
+    encryptPart: encryptPart,
+    decryptPart: decryptPart,
+    encryptParts: encryptParts,
+    savePartPassword: savePartPassword,
+    getPartPassword: getPartPassword
   };
 })();

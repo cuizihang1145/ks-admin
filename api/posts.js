@@ -2,6 +2,24 @@ import { readFile, writeFile, checkAuth } from './utils.js';
 
 const MAIN_REPO = 'cuizihang1145/cuizihang1145.github.io';
 
+
+// 细粒度加密字段清洗：只保留白名单部分，防止超大数据写入
+function cleanEncParts(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  const out = {};
+  const allowed = ['content', 'summary', 'cover', 'meta'];
+  for (const k of allowed) {
+    const e = v[k];
+    if (!e || typeof e !== 'object') continue;
+    const salt = typeof e.salt === 'string' ? e.salt.slice(0, 400) : '';
+    const iv = typeof e.iv === 'string' ? e.iv.slice(0, 400) : '';
+    const payload = typeof e.payload === 'string' ? e.payload.slice(0, 8000000) : '';
+    if (!salt || !iv || !payload) continue;
+    out[k] = { v: e.v, alg: e.alg, iter: e.iter, salt, iv, payload };
+  }
+  return Object.keys(out).length ? out : null;
+}
+
 export default async function handler(req, res) {
   try {
     // ===== CSRF 防护：校验 Referer =====
@@ -33,9 +51,9 @@ export default async function handler(req, res) {
 
     // ===== POST（新建） =====
     if (req.method === 'POST') {
-      const { title, content, tags, date, all, encrypted, enc, cover, emoji, summary } = req.body;
+      const { title, content, tags, date, all, encrypted, enc, encParts, encMode, cover, emoji, summary } = req.body;
       // 加密文章的正文在 enc 里，content 可以为空
-      if (!title || (!content && !(encrypted === true && enc && enc.payload))) {
+      if (!title || (!content && !(encrypted === true && ((enc && enc.payload) || cleanEncParts(encParts))))) {
         return res.status(400).json({ error: '标题和内容不能为空' });
       }
       const now = date || new Date().toISOString().slice(0, 10);
@@ -52,9 +70,17 @@ export default async function handler(req, res) {
       if (typeof cover === 'string' && cover.trim()) newArticle.cover = cover.trim().slice(0, 1000);
       if (typeof emoji === 'string' && emoji.trim()) newArticle.emoji = emoji.trim().slice(0, 16);
       if (typeof summary === 'string' && summary.trim()) newArticle.summary = summary.trim().slice(0, 500);
-      if (encrypted === true && enc && enc.payload) {
-        newArticle.encrypted = true;
-        newArticle.enc = enc;
+      if (encrypted === true) {
+        const parts = cleanEncParts(encParts);
+        if (parts) {
+          newArticle.encrypted = true;
+          newArticle.encParts = parts;
+          newArticle.encMode = encMode === 'independent' ? 'independent' : 'same';
+          if (parts.content) newArticle.enc = parts.content;
+        } else if (enc && enc.payload) {
+          newArticle.encrypted = true;
+          newArticle.enc = enc;
+        }
       }
       posts.announcements.push(newArticle);
       await writeFile(MAIN_REPO, 'wenzhang.json', posts, sha, `发布文章：${title.trim()}`);
@@ -63,7 +89,7 @@ export default async function handler(req, res) {
 
     // ===== PUT（编辑 / 硬删除） =====
     if (req.method === 'PUT') {
-      const { id, title, content, tags, date, all, encrypted, enc, hardDelete, articles, items, cover, emoji, summary } = req.body;
+      const { id, title, content, tags, date, all, encrypted, enc, encParts, encMode, hardDelete, articles, items, cover, emoji, summary } = req.body;
 
       const targetItems = articles || items;
 
@@ -97,12 +123,28 @@ export default async function handler(req, res) {
         const sm = typeof summary === 'string' ? summary.trim().slice(0, 500) : '';
         if (sm) article.summary = sm; else delete article.summary;
       }
-      if (encrypted === true && enc && enc.payload) {
-        article.encrypted = true;
-        article.enc = enc;
+      if (encrypted === true) {
+        const parts = cleanEncParts(encParts);
+        if (parts) {
+          article.encrypted = true;
+          article.encParts = parts;
+          article.encMode = encMode === 'independent' ? 'independent' : 'same';
+          if (parts.content) {
+            article.enc = parts.content;
+          } else {
+            delete article.enc;
+          }
+        } else if (enc && enc.payload) {
+          article.encrypted = true;
+          article.enc = enc;
+          delete article.encParts;
+          delete article.encMode;
+        }
       } else if (encrypted === false) {
         delete article.encrypted;
         delete article.enc;
+        delete article.encParts;
+        delete article.encMode;
       }
       await writeFile(MAIN_REPO, 'wenzhang.json', posts, sha, `编辑文章：${article.title}`);
       return res.status(200).json({ success: true, message: '保存成功' });
