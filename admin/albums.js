@@ -1179,7 +1179,6 @@ function renderImages() {
 
   // 角标数量：进后台就静默拉一次
   A.load().catch(function () {});
-})();
 
 A.syncEncUI = function () {
   var encEl = q('albumEncrypted');
@@ -1198,4 +1197,5 @@ A.syncEncUI = function () {
   if (a) a.addEventListener('change', function () { A.syncEncUI(); });
   if (b) b.addEventListener('change', function () { A.syncEncUI(); });
   A.syncEncUI();
+})();
 })();
