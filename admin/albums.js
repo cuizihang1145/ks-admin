@@ -315,7 +315,10 @@
       desc: q('albumDesc').value,
       cover: (q('albumCover').value || '').trim(),
       encrypted: q('albumEncrypted').checked,
-      encParts: Array.prototype.slice.call(document.querySelectorAll('.album-enc-part')).filter(function (cb) { return cb.checked; }).map(function (cb) { return cb.dataset.part; }),
+      encParts: Array.prototype.slice.call(document.querySelectorAll('.album-enc-part')).filter(function (cb) { return cb.checked; }).map(function (cb) { return cb.dataset.part; }).filter(function (part) {
+        if (part === 'cover' && !(q('albumCover') && q('albumCover').value.trim())) return false;
+        return true;
+      }),
       encMode: (q('albumEncMode') && q('albumEncMode').value) || 'same'
     };
   }
@@ -876,7 +879,7 @@ function renderImages() {
           if (selected.indexOf('meta') >= 0) {
             values.meta = { desc: f.desc, tags: f.tags, date: f.date, location: f.location };
           }
-          if (selected.indexOf('cover') >= 0) values.cover = f.cover || '';
+          if (selected.indexOf('cover') >= 0 && f.cover) values.cover = f.cover;
           if (selected.indexOf('title') >= 0) values.title = f.title;
           var res = await C.encryptParts(values, f.encMode === 'independent' ? passwords : unified);
           body.encrypted = true;

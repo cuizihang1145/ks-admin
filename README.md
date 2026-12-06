@@ -6,3 +6,5 @@ ks-admin 博客后台（前端 admin/ + API api/）。
 <!-- deploy trigger: 2026-12-06 修复加密字段作用域，强制重新部署 -->
 
 <!-- deploy trigger: 2026-12-06 独立密码框只显示已勾选部分 -->
+
+<!-- deploy trigger: 2026-12-06 空封面不加密 -->

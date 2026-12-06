@@ -32,6 +32,13 @@
     }
 }else{E().setContent(item.content||'');}C.rebuildEditorActions();var wtab=document.querySelector('.tab[data-tab="write"]');if(wtab)wtab.click();K.ui.toast('已加载');};C.publishHandler=function(){var btn=document.getElementById('publishBtn');if(btn)btn.disabled=true;var content=E().getContent().trim();var __prev=(S.currentMode==='article'&&S.editingIdx>=0)?getData()[S.editingIdx]:null;var __metaOnly=!!(!content&&__prev&&__prev.encrypted===true&&__prev.enc);if(!content&&!__metaOnly){K.ui.toast('内容不能为空',true);if(btn)btn.disabled=false;return;}var dateEl=S.currentMode==='article'?document.getElementById('editDateText'):document.getElementById('editDateTextShuoshuo');var date=dateEl.value.trim();if(!date){K.ui.toast('请填写日期',true);if(btn)btn.disabled=false;return;}var formatted=date.replace(/^(\d{4})-(\d{1,2})-(\d{1,2})$/,function(m,y,mo,d){return y+'-'+mo.padStart(2,'0')+'-'+d.padStart(2,'0');});if(!/^\d{4}-\d{2}-\d{2}$/.test(formatted)){K.ui.toast('日期格式不对，要用 YYYY-MM-DD',true);if(btn)btn.disabled=false;return;}var p=formatted.split('-');var yo=parseInt(p[0]),mo=parseInt(p[1]),da=parseInt(p[2]);var dt=new Date(yo,mo-1,da);if(dt.getFullYear()!==yo||dt.getMonth()!==mo-1||dt.getDate()!==da){K.ui.toast('日期不存在',true);if(btn)btn.disabled=false;return;}var tagsEl=S.currentMode==='article'?document.getElementById('editTags'):document.getElementById('editTagsShuoshuo');var tags=tagsEl.value.trim().split(/[，,、\s]+/).filter(Boolean);var body={content:content,tags:tags,date:formatted};if(S.currentMode==='article'){var title=document.getElementById('editTitle').value.trim();if(!title){K.ui.toast('请输入标题',true);if(btn)btn.disabled=false;return;}body.title=title;body.all=String(document.getElementById('editAll').value.trim());body.cover=document.getElementById('editCover').value.trim();body.emoji=document.getElementById('editEmoji').value.trim();body.summary=document.getElementById('editSummary').value.trim();var encEl=document.getElementById('editEncrypted');var pwdEl=document.getElementById('editPassword');var wantEnc=!!(encEl&&encEl.checked);
     var selected=Array.prototype.slice.call(document.querySelectorAll('.enc-part')).filter(function(cb){return cb.checked;}).map(function(cb){return cb.dataset.part;});
+    if(selected.indexOf('cover')>=0&&!document.getElementById('editCover').value.trim()){
+      selected=selected.filter(function(p){return p!=='cover';});
+      if(typeof K.ui.toast==='function')K.ui.toast('没有封面，已跳过封面加密');
+    }
+    if(selected.indexOf('summary')>=0&&!document.getElementById('editSummary').value.trim()){
+      selected=selected.filter(function(p){return p!=='summary';});
+    }
     if(wantEnc&&!selected.length){K.ui.toast('至少勾选一个要加密的部分',true);if(btn)btn.disabled=false;return;}
     var modeEl=document.getElementById('editEncMode');var mode=modeEl?modeEl.value:'same';
     var unified=pwdEl?pwdEl.value.trim():'';
@@ -53,8 +60,8 @@
       var values={};
       selected.forEach(function(part){
         if(part==='content')values.content=content;
-        else if(part==='summary')values.summary=document.getElementById('editSummary').value.trim();
-        else if(part==='cover')values.cover=document.getElementById('editCover').value.trim();
+        else if(part==='summary'){var sv=document.getElementById('editSummary').value.trim();if(sv)values.summary=sv;}
+        else if(part==='cover'){var cv=document.getElementById('editCover').value.trim();if(cv)values.cover=cv;}
         else if(part==='meta')values.meta=JSON.stringify({title:title,tags:tags});
       });
       return K.crypto.encryptParts(values,mode==='independent'?passwords:unified).then(function(res){
