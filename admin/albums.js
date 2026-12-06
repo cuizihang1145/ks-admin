@@ -1190,12 +1190,22 @@ A.syncEncUI = function () {
   if (partsRow) partsRow.style.display = on ? '' : 'none';
   if (pwdRow) pwdRow.style.display = on ? '' : 'none';
   if (indepRow) indepRow.style.display = (on && modeEl && modeEl.value === 'independent') ? '' : 'none';
+  var showIndep = !!(on && modeEl && modeEl.value === 'independent');
+  document.querySelectorAll('[data-album-part-pwd]').forEach(function (inp) {
+    var part = inp.getAttribute('data-album-part-pwd');
+    var cb = document.querySelector('.album-enc-part[data-part="' + part + '"]');
+    var label = inp.parentNode;
+    if (label) label.style.display = (showIndep && cb && cb.checked) ? '' : 'none';
+  });
 };
 (function () {
   var a = q('albumEncrypted');
   var b = q('albumEncMode');
   if (a) a.addEventListener('change', function () { A.syncEncUI(); });
   if (b) b.addEventListener('change', function () { A.syncEncUI(); });
+  document.querySelectorAll('.album-enc-part').forEach(function (cb) {
+    cb.addEventListener('change', function () { A.syncEncUI(); });
+  });
   A.syncEncUI();
 })();
 })();

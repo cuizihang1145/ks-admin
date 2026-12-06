@@ -83,12 +83,22 @@ C.syncEncUI=function(){
   if(partsRow)partsRow.style.display=on?'':'none';
   if(pwdRow)pwdRow.style.display=on?'':'none';
   if(indepRow)indepRow.style.display=(on&&modeEl&&modeEl.value==='independent')?'':'none';
+  var showIndep=!!(on&&modeEl&&modeEl.value==='independent');
+  document.querySelectorAll('[data-part-pwd]').forEach(function(inp){
+    var part=inp.getAttribute('data-part-pwd');
+    var cb=document.querySelector('.enc-part[data-part="'+part+'"]');
+    var label=inp.parentNode;
+    if(label)label.style.display=(showIndep&&cb&&cb.checked)?'':'none';
+  });
 };
 (function(){
   var a=document.getElementById('editEncrypted');
   var b=document.getElementById('editEncMode');
   if(a)a.addEventListener('change',function(){C.syncEncUI();});
   if(b)b.addEventListener('change',function(){C.syncEncUI();});
+  document.querySelectorAll('.enc-part').forEach(function(cb){
+    cb.addEventListener('change',function(){C.syncEncUI();});
+  });
   C.syncEncUI();
 })();
 })();
