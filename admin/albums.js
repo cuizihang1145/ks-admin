@@ -353,112 +353,130 @@
   }
 
   // ===== 图片区 =====
-  function renderImages() {
-    var grid = q('albumImagesGrid');
-    if (!grid) return;
-    var countEl = q('albumImagesCount');
-    if (countEl) countEl.textContent = st.images.length + ' 张';
-    if (!st.images.length) {
-      grid.innerHTML = '<div class="aimg-empty"><i class="fas fa-cloud-arrow-up"></i><p>还没有图片，点上方「上传图片」或「添加外链」</p></div>';
-      return;
-    }
-    var html = '';
-    st.images.forEach(function (img, idx) {
-      var enc = !!img.iv;
-      var thumbUrl = enc ? '' : resolveAssetUrl(img.thumb || img.src);
-      var isCover = q('albumCover').value && q('albumCover').value === img.src;
-      var exifCount = img.exif ? Object.keys(img.exif).length : 0;
-      html += '<div class="aimg-card' + (enc ? ' enc' : '') + '" data-idx="' + idx + '" draggable="true">' +
-        '<div class="aimg-thumb">' +
+  // 新版 renderImages：图片地址可编辑、按钮带文字、缩略图实时更新
+function renderImages() {
+  var grid = q('albumImagesGrid');
+  if (!grid) return;
+  var countEl = q('albumImagesCount');
+  if (countEl) countEl.textContent = st.images.length + ' 张';
+  var isEncAlbum = q('albumEncrypted') && q('albumEncrypted').checked;
+  if (!st.images.length) {
+    grid.innerHTML = '<div class="aimg-empty"><i class="fas fa-cloud-arrow-up"></i><p>还没有图片，用上面「上传图片」或「添加外链」</p></div>';
+    return;
+  }
+  var cover = q('albumCover') ? q('albumCover').value : '';
+  var html = '';
+  st.images.forEach(function (img, idx) {
+    var enc = !!img.iv;
+    var thumbUrl = enc ? '' : resolveAssetUrl(img.thumb || img.src);
+    var isCover = cover && cover === img.src;
+    var exifCount = img.exif ? Object.keys(img.exif).length : 0;
+    html += '<div class="aimg-card' + (enc ? ' enc' : '') + '" data-idx="' + idx + '" draggable="true">' +
+      '<div class="aimg-thumb">' +
         (enc
           ? '<div class="aimg-locked" data-act="preview-enc"><i class="fas fa-lock"></i><span>点击解密预览</span></div>'
           : '<img src="' + esc(thumbUrl) + '" alt="" loading="lazy">') +
         '<span class="aimg-order">' + (idx + 1) + '</span>' +
         (img.live ? '<span class="aimg-live-flag"><i class="fas fa-circle-play"></i> LIVE</span>' : '') +
         (isCover ? '<span class="aimg-cover-flag"><i class="fas fa-star"></i> 封面</span>' : '') +
-        '</div>' +
-        '<div class="aimg-fields">' +
-        '<input class="aimg-alt" data-field="alt" placeholder="图片说明 alt" value="' + esc(img.alt || '') + '">' +
-        (enc ? '' : '<input class="aimg-alt aimg-live" data-field="live" placeholder="Live 视频地址（可选）" value="' + esc(img.live || '') + '">') +
-        '<div class="aimg-src" title="' + esc(img.src) + '">' + esc(img.src.replace(/^https?:\/\/[^/]+/, '')) + '</div>' +
+      '</div>' +
+      '<div class="aimg-body">' +
+        '<label class="aimg-field"><span>图片地址</span><input class="aimg-input aimg-src-input" value="' + esc(img.src || '') + '" placeholder="https://…"></label>' +
+        '<label class="aimg-field"><span>说明 alt</span><input class="aimg-input aimg-alt" value="' + esc(img.alt || '') + '" placeholder="图片说明"></label>' +
+        (isEncAlbum ? '' : '<label class="aimg-field"><span>Live 视频</span><input class="aimg-input aimg-live" value="' + esc(img.live || '') + '" placeholder="可选，填视频地址"></label>') +
         '<div class="aimg-actions">' +
-        '<button data-act="up" title="上移"><i class="fas fa-arrow-up"></i></button>' +
-        '<button data-act="down" title="下移"><i class="fas fa-arrow-down"></i></button>' +
-        '<button data-act="cover" title="设为封面"><i class="fas fa-star"></i></button>' +
-        '<button data-act="exif" class="aimg-exif-btn' + (exifCount ? ' filled' : '') + '" title="' + (exifCount ? '编辑 EXIF（已填 ' + exifCount + ' 项）' : '编辑 EXIF（相机、镜头、光圈等）') + '">' +
-          '<i class="fas fa-camera"></i>' + (exifCount ? '<span class="aimg-exif-count">' + exifCount + '</span>' : '') +
-        '</button>' +
-        '<button data-act="remove" title="移除"><i class="fas fa-trash"></i></button>' +
+          '<button data-act="up" title="上移"' + (idx === 0 ? ' disabled' : '') + '><i class="fas fa-arrow-up"></i>上移</button>' +
+          '<button data-act="down" title="下移"' + (idx === st.images.length - 1 ? ' disabled' : '') + '><i class="fas fa-arrow-down"></i>下移</button>' +
+          '<button data-act="cover" title="设为相册封面"><i class="fas fa-star"></i>封面</button>' +
+          '<button data-act="exif" class="aimg-exif-btn' + (exifCount ? ' filled' : '') + '" title="编辑拍摄参数"><i class="fas fa-camera"></i>EXIF' + (exifCount ? '<em>' + exifCount + '</em>' : '') + '</button>' +
+          '<button data-act="remove" class="danger" title="移除这张图"><i class="fas fa-trash"></i>删除</button>' +
         '</div>' +
-        '<div class="aimg-exif" style="display:' + (exifCount ? '' : 'none') + '">' +
-        exifInputs(idx, img.exif || {}) +
-        '</div>' +
-        '</div>' +
-        '</div>';
-    });
-    grid.innerHTML = html;
+        '<div class="aimg-exif" style="display:' + (exifCount ? '' : 'none') + '">' + exifInputs(idx, img.exif || {}) + '</div>' +
+      '</div>' +
+    '</div>';
+  });
+  grid.innerHTML = html;
 
-    grid.querySelectorAll('.aimg-card').forEach(function (card) {
-      var idx = Number(card.dataset.idx);
-      card.querySelectorAll('[data-act]').forEach(function (btn) {
-        btn.addEventListener('click', function (ev) {
-          ev.stopPropagation();
-          var act = btn.dataset.act;
-          if (act === 'up' && idx > 0) { swapImage(idx, idx - 1); }
-          else if (act === 'down' && idx < st.images.length - 1) { swapImage(idx, idx + 1); }
-          else if (act === 'cover') { setCover(idx); }
-          else if (act === 'remove') { removeImage(idx); }
-          else if (act === 'exif') {
-            var box = card.querySelector('.aimg-exif');
-            var open = box.style.display === 'none';
-            box.style.display = open ? '' : 'none';
-            btn.classList.toggle('active', open);
-          } else if (act === 'preview-enc') {
-            previewEncryptedImage(idx, card);
-          }
-        });
-      });
-      var alt = card.querySelector('.aimg-alt:not(.aimg-live)');
-      if (alt) alt.addEventListener('input', function () {
-        st.images[idx].alt = alt.value;
-        markDirty();
-      });
-      var liveInput = card.querySelector('.aimg-live');
-      if (liveInput) liveInput.addEventListener('input', function () {
-        var v = liveInput.value.trim();
-        if (v) st.images[idx].live = v; else delete st.images[idx].live;
-        markDirty();
-      });
-      var exifBox = card.querySelector('.aimg-exif');
-      if (exifBox) exifBox.addEventListener('input', function (ev) {
-        var f = ev.target.dataset.exif;
-        if (!f) return;
-        var exif = st.images[idx].exif || {};
-        if (ev.target.value.trim()) exif[f] = ev.target.value.trim();
-        else delete exif[f];
-        if (Object.keys(exif).length) st.images[idx].exif = exif;
-        else delete st.images[idx].exif;
-        markDirty();
-      });
-      card.addEventListener('dragstart', function (ev) {
-        ev.dataTransfer.setData('text/plain', String(idx));
-        card.classList.add('dragging');
-      });
-      card.addEventListener('dragend', function () { card.classList.remove('dragging'); });
-      card.addEventListener('dragover', function (ev) { ev.preventDefault(); card.classList.add('dragover'); });
-      card.addEventListener('dragleave', function () { card.classList.remove('dragover'); });
-      card.addEventListener('drop', function (ev) {
-        ev.preventDefault();
-        card.classList.remove('dragover');
-        var from = Number(ev.dataTransfer.getData('text/plain'));
-        if (isNaN(from) || from === idx) return;
-        var moved = st.images.splice(from, 1)[0];
-        st.images.splice(idx, 0, moved);
-        markDirty();
-        renderImages();
+  grid.querySelectorAll('.aimg-card').forEach(function (card) {
+    var idx = Number(card.dataset.idx);
+
+    card.querySelectorAll('[data-act]').forEach(function (btn) {
+      btn.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var act = btn.dataset.act;
+        if (act === 'up' && idx > 0) swapImage(idx, idx - 1);
+        else if (act === 'down' && idx < st.images.length - 1) swapImage(idx, idx + 1);
+        else if (act === 'cover') setCover(idx);
+        else if (act === 'remove') removeImage(idx);
+        else if (act === 'exif') {
+          var box = card.querySelector('.aimg-exif');
+          var open = box.style.display === 'none';
+          box.style.display = open ? '' : 'none';
+          btn.classList.toggle('active', open);
+        } else if (act === 'preview-enc') {
+          previewEncryptedImage(idx, card);
+        }
       });
     });
-  }
+
+    var srcInput = card.querySelector('.aimg-src-input');
+    if (srcInput) srcInput.addEventListener('change', function () {
+      var oldVal = st.images[idx].src || '';
+      var val = srcInput.value.trim();
+      if (!val) { srcInput.value = oldVal; return; }
+      if (val === oldVal) return;
+      st.images[idx].src = val;
+      delete st.images[idx].thumb;
+      var coverEl = q('albumCover');
+      if (coverEl && coverEl.value === oldVal) coverEl.value = val;
+      markDirty();
+      renderImages();
+    });
+
+    var alt = card.querySelector('.aimg-alt');
+    if (alt) alt.addEventListener('input', function () {
+      st.images[idx].alt = alt.value;
+      markDirty();
+    });
+
+    var liveInput = card.querySelector('.aimg-live');
+    if (liveInput) liveInput.addEventListener('input', function () {
+      var v = liveInput.value.trim();
+      if (v) st.images[idx].live = v; else delete st.images[idx].live;
+      markDirty();
+    });
+
+    var exifBox = card.querySelector('.aimg-exif');
+    if (exifBox) exifBox.addEventListener('input', function (ev) {
+      var f = ev.target.dataset.exif;
+      if (!f) return;
+      var exif = st.images[idx].exif || {};
+      if (ev.target.value.trim()) exif[f] = ev.target.value.trim();
+      else delete exif[f];
+      if (Object.keys(exif).length) st.images[idx].exif = exif;
+      else delete st.images[idx].exif;
+      markDirty();
+    });
+
+    card.addEventListener('dragstart', function (ev) {
+      ev.dataTransfer.setData('text/plain', String(idx));
+      card.classList.add('dragging');
+    });
+    card.addEventListener('dragend', function () { card.classList.remove('dragging'); });
+    card.addEventListener('dragover', function (ev) { ev.preventDefault(); card.classList.add('dragover'); });
+    card.addEventListener('dragleave', function () { card.classList.remove('dragover'); });
+    card.addEventListener('drop', function (ev) {
+      ev.preventDefault();
+      card.classList.remove('dragover');
+      var from = Number(ev.dataTransfer.getData('text/plain'));
+      if (isNaN(from) || from === idx) return;
+      var moved = st.images.splice(from, 1)[0];
+      st.images.splice(idx, 0, moved);
+      markDirty();
+      renderImages();
+    });
+  });
+}
 
   function exifInputs(idx, exif) {
     var fields = [['camera', '相机'], ['lens', '镜头'], ['focal', '焦距'], ['aperture', '光圈'], ['shutter', '快门'], ['iso', 'ISO'], ['date', '拍摄时间']];
